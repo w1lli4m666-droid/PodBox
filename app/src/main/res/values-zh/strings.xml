@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">播客盒子</string>
+    <string name="subscriptions">订阅</string>
+    <string name="recent">最近更新</string>
+    <string name="search">搜索</string>
+    <string name="refresh">刷新</string>
+    <string name="clear_cache">清理缓存</string>
+    <string name="search_hint">输入拼音、中文或英文</string>
+    <string name="empty_subscriptions">还没有订阅。请先搜索并订阅播客。</string>
+    <string name="empty_recent">暂无节目，请刷新订阅。</string>
+    <string name="podcast_episodes">节目</string>
+    <string name="unsubscribe">取消订阅</string>
+    <string name="subscribe">订阅</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="play_all">全部播放</string>
+    <string name="play_next">下一个播放</string>
+    <string name="added_to_play_next">已加入下一个播放：%1$s</string>
+    <string name="start_search">开始搜索</string>
+    <string name="delete">删除</string>
+    <string name="clear">清空</string>
+    <string name="searching">正在搜索“%1$s”...</string>
+    <string name="back_to_keyboard">返回键盘</string>
+    <string name="no_search_results">没有找到结果，请尝试选择中文候选词。</string>
+    <string name="refreshing_subscriptions">正在刷新 %1$d 个订阅...</string>
+    <string name="refresh_complete">刷新完成：%1$d/%2$d</string>
+    <string name="background_refresh_complete">后台刷新已完成</string>
+    <string name="cache_cleaned">已清理 %1$d KB</string>
+    <string name="operation_failed">操作失败：%1$s</string>
+    <string name="speed_not_supported">此设备的系统播放器不支持可靠倍速</string>
+    <string name="queue_title">播放列表</string>
+    <string name="collapse_queue">收起列表</string>
+    <string name="playback_order">播放顺序</string>
+    <string name="clear_queue">清空列表</string>
+    <string name="empty_queue">当前播放列表为空</string>
+    <string name="removed">已移除</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
+    <string name="rewind_15">快退15秒</string>
+    <string name="forward_15">快进15秒</string>
+    <string name="unnamed_episode">未命名节目</string>
+    <string name="notification_channel_playback">播客播放</string>
+    <string name="notification_playing">正在播放</string>
+    <string name="notification_paused">已暂停</string>
+</resources>

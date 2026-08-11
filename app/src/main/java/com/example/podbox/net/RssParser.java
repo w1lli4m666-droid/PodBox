@@ -2,6 +2,7 @@ package com.example.podbox.net;
 
 import android.util.Xml;
 
+import com.example.podbox.R;
 import com.example.podbox.model.Episode;
 import com.example.podbox.model.Podcast;
 
@@ -17,6 +18,11 @@ import java.util.Locale;
 
 public final class RssParser {
     private static final int MAX_EPISODES = 50;
+    private final android.content.Context context;
+
+    public RssParser(android.content.Context context) {
+        this.context = context.getApplicationContext();
+    }
 
     public List<Episode> fetch(Podcast podcast) throws Exception {
         InputStream input = Http.open(podcast.feedUrl);
@@ -76,7 +82,7 @@ public final class RssParser {
                             current.guid = current.audioUrl;
                         }
                         if (current.title.length() == 0) {
-                            current.title = "未命名节目";
+                            current.title = context.getString(R.string.unnamed_episode);
                         }
                         result.add(current);
                     }

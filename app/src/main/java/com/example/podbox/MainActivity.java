@@ -66,7 +66,7 @@ public final class MainActivity extends Activity {
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final AppleSearchClient searchClient = new AppleSearchClient();
-    private final RssParser rssParser = new RssParser();
+    private RssParser rssParser;
     private final PinyinCandidates pinyinCandidates = new PinyinCandidates();
 
     private AppDatabase database;
@@ -124,7 +124,7 @@ public final class MainActivity extends Activity {
                     + " / "
                     + formatDuration(intent.getLongExtra(PlaybackService.EXTRA_DURATION, 0)));
             playerToggle.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
-            playerToggle.setContentDescription(playing ? "暂停" : "播放");
+            playerToggle.setContentDescription(getString(playing ? R.string.pause : R.string.play));
             ImageLoader.load(playerArtwork, intent.getStringExtra(PlaybackService.EXTRA_ARTWORK), dp(42));
             float speed = intent.getFloatExtra(PlaybackService.EXTRA_SPEED, 1.0f);
             playerSpeed.setText(formatSpeed(speed));
@@ -146,7 +146,7 @@ public final class MainActivity extends Activity {
             if (!supported && !speedWarningShown) {
                 speedWarningShown = true;
                 Toast.makeText(MainActivity.this,
-                        "此设备的系统播放器不支持可靠倍速", Toast.LENGTH_SHORT).show();
+                        getString(R.string.speed_not_supported), Toast.LENGTH_SHORT).show();
             }
             updateEpisodePlayButtons();
         }
@@ -157,6 +157,7 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         database = new AppDatabase(this);
+        rssParser = new RssParser(this);
         content = (FrameLayout) findViewById(R.id.content);
         miniPlayer = findViewById(R.id.mini_player);
         playerArtwork = (ImageView) findViewById(R.id.player_artwork);
@@ -268,7 +269,7 @@ public final class MainActivity extends Activity {
             LinearLayout row = row();
             row.addView(cover(podcast.artworkUrl, 56));
             row.addView(text(podcast.title + "\n" + podcast.author, 1));
-            Button open = button("节目");
+            Button open = button(getString(R.string.podcast_episodes));
             open.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
@@ -276,7 +277,7 @@ public final class MainActivity extends Activity {
                 }
             });
             row.addView(open);
-            Button remove = button("取消订阅");
+            Button remove = button(getString(R.string.unsubscribe));
             remove.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
@@ -299,7 +300,7 @@ public final class MainActivity extends Activity {
         if (episodes.isEmpty()) {
             list.addView(message(getString(R.string.empty_recent)));
         } else {
-            ImageButton playAll = iconButton(R.drawable.ic_play, "全部播放");
+            ImageButton playAll = iconButton(R.drawable.ic_play, getString(R.string.play_all));
             playAll.setId(generateViewIdCompat());
             playAll.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -332,7 +333,7 @@ public final class MainActivity extends Activity {
                 episodes.add(episode);
             }
         }
-        ImageButton playAll = iconButton(R.drawable.ic_play, "全部播放");
+        ImageButton playAll = iconButton(R.drawable.ic_play, getString(R.string.play_all));
         playAll.setId(generateViewIdCompat());
         playAll.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -365,7 +366,7 @@ public final class MainActivity extends Activity {
         }
         row.addView(label);
 
-        ImageButton playNext = iconButton(R.drawable.ic_play_next, "下一个播放");
+        ImageButton playNext = iconButton(R.drawable.ic_play_next, getString(R.string.play_next));
         playNext.setId(generateViewIdCompat());
         playNext.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -373,12 +374,12 @@ public final class MainActivity extends Activity {
                 Intent intent = episodeIntent(episode, PlaybackService.ACTION_PLAY_NEXT);
                 startService(intent);
                 Toast.makeText(MainActivity.this,
-                        "已加入下一个播放：" + episode.title, Toast.LENGTH_SHORT).show();
+                        getString(R.string.added_to_play_next, episode.title), Toast.LENGTH_SHORT).show();
             }
         });
         row.addView(playNext);
 
-        final ImageButton play = iconButton(playIconFor(episode.guid), "播放");
+        final ImageButton play = iconButton(playIconFor(episode.guid), getString(R.string.play));
         play.setId(generateViewIdCompat());
         play.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -482,7 +483,8 @@ public final class MainActivity extends Activity {
     private void updateEpisodePlayButtons() {
         for (EpisodePlayControl control : episodePlayControls) {
             control.button.setImageResource(playIconFor(control.guid));
-            control.button.setContentDescription(isCurrentEpisode(control.guid) && currentPlaybackPlaying ? "暂停" : "播放");
+            control.button.setContentDescription(getString(isCurrentEpisode(control.guid) && currentPlaybackPlaying
+                    ? R.string.pause : R.string.play));
         }
     }
 
@@ -542,7 +544,7 @@ public final class MainActivity extends Activity {
         inputRow.setGravity(Gravity.CENTER_VERTICAL);
         inputRow.addView(input, new LinearLayout.LayoutParams(
                 0, dp(52), 1));
-        Button search = button("开始搜索");
+        Button search = button(getString(R.string.start_search));
         search.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -612,7 +614,7 @@ public final class MainActivity extends Activity {
         LinearLayout row = keyboardRow();
         addKeyboardLetters(row, input, "VWXYZ");
 
-        Button delete = button("删除");
+        Button delete = button(getString(R.string.delete));
         delete.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -624,7 +626,7 @@ public final class MainActivity extends Activity {
         });
         addEqualKey(row, delete);
 
-        Button clear = button("清空");
+        Button clear = button(getString(R.string.clear));
         clear.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -686,7 +688,7 @@ public final class MainActivity extends Activity {
         if (TextUtils.isEmpty(term) || loading) {
             return;
         }
-        showLoading("正在搜索“" + term + "”...");
+        showLoading(getString(R.string.searching, term));
         worker.execute(new Runnable() {
             @Override
             public void run() {
@@ -709,7 +711,7 @@ public final class MainActivity extends Activity {
     private void showSearchResults(List<Podcast> results) {
         currentPage = PAGE_SEARCH;
         LinearLayout list = verticalList();
-        Button back = button("返回键盘");
+        Button back = button(getString(R.string.back_to_keyboard));
         back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -718,23 +720,23 @@ public final class MainActivity extends Activity {
         });
         list.addView(back);
         if (results.isEmpty()) {
-            list.addView(message("没有找到结果，请尝试选择中文候选词。"));
+            list.addView(message(getString(R.string.no_search_results)));
         }
         for (final Podcast podcast : results) {
             LinearLayout row = row();
             row.addView(cover(podcast.artworkUrl, 56));
             row.addView(text(podcast.title + "\n" + podcast.author, 1));
             final boolean subscribed = database.isSubscribed(podcast.collectionId);
-            Button action = button(subscribed ? "取消订阅" : "订阅");
+            Button action = button(subscribed ? getString(R.string.unsubscribe) : getString(R.string.subscribe));
             action.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
                     if (database.isSubscribed(podcast.collectionId)) {
                         database.unsubscribe(podcast.collectionId);
-                        ((Button) view).setText("订阅");
+                        ((Button) view).setText(getString(R.string.subscribe));
                     } else {
                         database.subscribe(podcast);
-                        ((Button) view).setText("取消订阅");
+                        ((Button) view).setText(getString(R.string.unsubscribe));
                     }
                 }
             });
@@ -777,7 +779,7 @@ public final class MainActivity extends Activity {
             }
             return;
         }
-        showLoading("正在刷新 " + subscriptions.size() + " 个订阅...");
+        showLoading(getString(R.string.refreshing_subscriptions, subscriptions.size()));
         worker.execute(new Runnable() {
             @Override
             public void run() {
@@ -796,7 +798,7 @@ public final class MainActivity extends Activity {
                     public void run() {
                         loading = false;
                         Toast.makeText(MainActivity.this,
-                                "刷新完成：" + completed + "/" + subscriptions.size(),
+                                getString(R.string.refresh_complete, completed, subscriptions.size()),
                                 Toast.LENGTH_SHORT).show();
                         if (currentPage == targetPage) {
                             if (targetPage == PAGE_SUBSCRIPTIONS) {
@@ -806,7 +808,7 @@ public final class MainActivity extends Activity {
                             }
                         } else if (manual) {
                             Toast.makeText(MainActivity.this,
-                                    "后台刷新已完成", Toast.LENGTH_SHORT).show();
+                                    getString(R.string.background_refresh_complete), Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
@@ -823,7 +825,7 @@ public final class MainActivity extends Activity {
                     @Override
                     public void run() {
                         Toast.makeText(MainActivity.this,
-                                "已清理 " + (bytes / 1024) + " KB", Toast.LENGTH_SHORT).show();
+                                getString(R.string.cache_cleaned, bytes / 1024), Toast.LENGTH_SHORT).show();
                     }
                 });
             }
@@ -845,7 +847,7 @@ public final class MainActivity extends Activity {
             public void run() {
                 loading = false;
                 Toast.makeText(MainActivity.this,
-                        "操作失败：" + error.getMessage(), Toast.LENGTH_LONG).show();
+                        getString(R.string.operation_failed, error.getMessage()), Toast.LENGTH_LONG).show();
                 if (currentPage == PAGE_SUBSCRIPTIONS) {
                     showSubscriptions();
                 } else if (currentPage == PAGE_SEARCH) {
@@ -996,10 +998,10 @@ public final class MainActivity extends Activity {
         LinearLayout root = verticalList();
         root.setBackgroundColor(0xff1c2027);
         LinearLayout header = row();
-        TextView title = text("播放列表", 1);
+        TextView title = text(getString(R.string.queue_title), 1);
         title.setTextSize(20);
         header.addView(title);
-        ImageButton collapse = iconButton(R.drawable.ic_collapse_queue, "收起列表");
+        ImageButton collapse = iconButton(R.drawable.ic_collapse_queue, getString(R.string.collapse_queue));
         collapse.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1007,7 +1009,7 @@ public final class MainActivity extends Activity {
             }
         });
         header.addView(collapse);
-        ImageButton repeat = iconButton(repeatIcon(), "播放顺序");
+        ImageButton repeat = iconButton(repeatIcon(), getString(R.string.playback_order));
         queueRepeatButton = repeat;
         repeat.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1017,7 +1019,7 @@ public final class MainActivity extends Activity {
             }
         });
         header.addView(repeat);
-        ImageButton clear = iconButton(R.drawable.ic_clear_queue, "清空列表");
+        ImageButton clear = iconButton(R.drawable.ic_clear_queue, getString(R.string.clear_queue));
         clear.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1066,7 +1068,7 @@ public final class MainActivity extends Activity {
         queueRows.removeAllViews();
         queueRowControls.clear();
         if (queueTitles.length == 0) {
-            queueRows.addView(message("当前播放列表为空"));
+            queueRows.addView(message(getString(R.string.empty_queue)));
             return;
         }
         for (int i = 0; i < queueTitles.length; i++) {
@@ -1089,7 +1091,7 @@ public final class MainActivity extends Activity {
         title.setFocusable(true);
         row.addView(title);
 
-        ImageButton play = iconButton(queuePlayIcon(index), "播放");
+        ImageButton play = iconButton(queuePlayIcon(index), getString(R.string.play));
         play.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1104,7 +1106,7 @@ public final class MainActivity extends Activity {
         });
         row.addView(play);
 
-        ImageButton up = iconButton(R.drawable.ic_up, "上移");
+        ImageButton up = iconButton(R.drawable.ic_up, getString(R.string.move_up));
         up.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1114,7 +1116,7 @@ public final class MainActivity extends Activity {
         });
         row.addView(up);
 
-        ImageButton down = iconButton(R.drawable.ic_down, "下移");
+        ImageButton down = iconButton(R.drawable.ic_down, getString(R.string.move_down));
         down.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1124,7 +1126,7 @@ public final class MainActivity extends Activity {
         });
         row.addView(down);
 
-        ImageButton remove = iconButton(R.drawable.ic_delete, "删除");
+        ImageButton remove = iconButton(R.drawable.ic_delete, getString(R.string.delete));
         remove.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1202,7 +1204,7 @@ public final class MainActivity extends Activity {
                 control.remove.setEnabled(true);
                 ImageLoader.load(control.artwork, i < queueArtworks.length ? queueArtworks[i] : "", dp(42));
             } else {
-                control.title.setText(i == 0 ? "当前播放列表为空" : "已移除");
+                control.title.setText(i == 0 ? getString(R.string.empty_queue) : getString(R.string.removed));
                 control.play.setImageResource(R.drawable.ic_play);
                 control.play.setEnabled(false);
                 control.up.setEnabled(false);

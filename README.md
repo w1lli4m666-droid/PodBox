@@ -16,6 +16,7 @@ PodBox is a lightweight Android podcast player for low-end TV boxes and small to
 - Play next, play all, and editable playback queue.
 - Queue playback modes: sequential, repeat all, repeat one.
 - Remote-control and touchscreen friendly UI.
+- Follows the system language: Chinese systems use Simplified Chinese, other systems use English.
 - Automatic cache cleanup for limited-storage devices.
 
 ## Remote Control Guide

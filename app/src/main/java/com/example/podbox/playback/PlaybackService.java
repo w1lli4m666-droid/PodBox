@@ -382,7 +382,7 @@ public final class PlaybackService extends Service implements Player.Listener {
             NotificationManager manager =
                     (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "播客播放", NotificationManager.IMPORTANCE_LOW);
+                    CHANNEL_ID, getString(R.string.notification_channel_playback), NotificationManager.IMPORTANCE_LOW);
             manager.createNotificationChannel(channel);
             builder = new Notification.Builder(this, CHANNEL_ID);
         } else {
@@ -393,8 +393,9 @@ public final class PlaybackService extends Service implements Player.Listener {
                 this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT);
         return builder
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle(currentTitle.length() == 0 ? "播客盒子" : currentTitle)
-                .setContentText(player.isPlaying() ? "正在播放" : "已暂停")
+                .setContentTitle(currentTitle.length() == 0 ? getString(R.string.app_name) : currentTitle)
+                .setContentText(getString(player.isPlaying()
+                        ? R.string.notification_playing : R.string.notification_paused))
                 .setContentIntent(pending)
                 .setOngoing(player.isPlaying())
                 .build();

@@ -79,24 +79,24 @@
             <ImageButton
                 android:id="@+id/player_queue"
                 style="@style/PlayerIconButton"
-                android:contentDescription="播放列表"
+                android:contentDescription="@string/queue_title"
                 android:src="@drawable/ic_queue" />
             <ImageButton
                 android:id="@+id/player_back"
                 style="@style/PlayerIconButton"
-                android:contentDescription="快退15秒"
+                android:contentDescription="@string/rewind_15"
                 android:src="@drawable/ic_replay_15" />
             <ImageButton
                 android:id="@+id/player_forward"
                 style="@style/PlayerIconButton"
-                android:contentDescription="快进15秒"
+                android:contentDescription="@string/forward_15"
                 android:src="@drawable/ic_forward_15" />
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/player_toggle"
             style="@style/PlayerIconButton"
-            android:contentDescription="播放"
+            android:contentDescription="@string/play"
             android:src="@drawable/ic_play" />
 
         <LinearLayout
