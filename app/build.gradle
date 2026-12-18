@@ -10,8 +10,8 @@ android {
         applicationId "com.example.podbox"
         minSdk 16
         targetSdk 28
-        versionCode 5
-        versionName "0.3.0"
+        versionCode 6
+        versionName "0.3.1"
     }
 
     splits {
@@ -25,7 +25,6 @@ android {
 
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
