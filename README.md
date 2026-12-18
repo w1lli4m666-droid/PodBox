@@ -86,7 +86,7 @@ The release build creates:
 - `arm64-v8a`
 - `universal`
 
-Current release builds are signed with the Android debug signing config so they are installable for testing. Replace this with a private release keystore before production distribution.
+Local release builds are unsigned. Sign them with your own keystore before installing. GitHub release v0.3.1 was released by dot with a new signing key and cannot be installed over the old-signed v0.3.0. Uninstalling the old build deletes its local data.
 
 ## Notes
 
