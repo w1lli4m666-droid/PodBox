@@ -86,7 +86,7 @@ Release 会输出：
 - `arm64-v8a`
 - `universal`
 
-当前 release 构建使用 Android debug signing config 签名，方便测试安装。正式发布前应替换为私有 release keystore。
+本地构建的 Release APK 未签名，安装前请使用自己的密钥签名。GitHub 的 v0.3.1 由 dot 发布，使用新签名，不能覆盖安装到旧签名的 v0.3.0 上。卸载旧版会清除本地数据。
 
 ## 说明
 
